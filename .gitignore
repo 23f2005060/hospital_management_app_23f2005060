@@ -22,5 +22,10 @@ dummy.html
 # redis file
 dump.rdb
 
+# celery files
+celerybeat-schedule
+celerybeat-schedule-shm
+celerybeat-schedule-wal
+
 # csv file
 *.csv
