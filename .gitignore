@@ -1,0 +1,26 @@
+# Virtual environments
+.env/
+
+# database instance
+instance/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables
+.env
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+
+#html file
+dummy.html
+
+# redis file
+dump.rdb
+
+# csv file
+*.csv

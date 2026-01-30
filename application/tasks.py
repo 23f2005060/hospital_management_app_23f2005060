@@ -1,0 +1,62 @@
+from .models import *
+from .utils import format_report
+from .mail import send_email
+from flask_security import current_user
+from celery import shared_task
+import datetime, csv
+
+def get_completed_appointments_for_doctor(doctor):
+    return (
+        db.session.query(Appointment)
+        .join(Dateshift)
+        .filter(
+            Dateshift.doctor_id == doctor.id,
+            Appointment.status == AppointmentStatus.COMPLETED
+        )
+        .all()
+    )
+
+@shared_task(ignore_results = False, name = "csv_report")
+def csv_report(user_id):
+    treatments = (Treatment.query.join(Appointment).join(Patient)
+                    .filter(Patient.user_id == user_id, Appointment.status == AppointmentStatus.COMPLETED).all())
+    csv_file_name = f"Treatment_{datetime.datetime.now().strftime("%f")}.csv"
+    with open(f'./static/{csv_file_name}', 'w', newline = "") as csvfile:
+        sr_no = 1
+        treat_csv = csv.writer(csvfile, delimiter= ",")
+        treat_csv.writerow(['Sr No.', 'date', 'visit_type', 'patient_name', 'doctor_name', 'department', 'tests done', 'diagnosis', 'prescription', 'medicines'])
+
+        for t in treatments:
+            treat = [sr_no, t.appointment_date, t.visit.value, t.patient_name, t.doctor_name, t.doctor_department_name, t.tests, t.diagnosis, t.prescription, t.Medicine]
+            treat_csv.writerow(treat)
+            sr_no += 1
+    return csv_file_name
+
+@shared_task(ignore_results = False, name = "monthly_report")
+def monthly_report():
+    doctor_users = (db.session.query(User).join(Doctor).all())
+    for doctor in doctor_users:
+        ddata = {}
+        ddata['username'] = doctor.username
+        ddata['email'] = doctor.email
+        doctor_treats =[]
+        appointments = get_completed_appointments_for_doctor(doctor.doctor)
+        for appt in appointments:
+            treat = {}
+            treat['date'] = appt.appointment_date
+            treat['visit'] = appt.visit.value
+            treat['name'] = appt.patient_name
+            treat['tests'] = appt.tests
+            treat['diagnosis'] = appt.diagnosis
+            treat['prescription'] = appt.prescription
+            treat['medicines'] = appt.medicine
+            doctor_treats.append(treat)
+        ddata['treatments'] = doctor_treats
+        print(ddata)
+        message = format_report('templates/mail_details.html', ddata)
+        send_email(doctor.email, subject = 'Monthly Report', message = message)
+    return "monthly report sent"
+
+@shared_task(ignore_results = False, name = "daily_report")
+def daily_report():
+    return "daily report sent"

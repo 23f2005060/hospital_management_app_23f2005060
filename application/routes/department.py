@@ -1,0 +1,43 @@
+from ..database import db
+from ..models import *
+from sqlalchemy.orm import joinedload 
+from flask import current_app as app, jsonify, request, render_template, Blueprint
+from flask_security import auth_required, roles_required, roles_accepted
+from datetime import datetime
+
+dep = Blueprint("department", __name__, url_prefix="/dp")
+
+# GET all departments
+@dep.route("/departments", methods=["GET"])
+@auth_required('token')
+@roles_accepted('admin', 'patient')
+def get_departments():
+    depts = Department.query.all()
+    return jsonify([
+        {"id": d.id, "name": d.name, "description": d.description}
+        for d in depts
+    ])
+
+# add a new department
+@dep.route("/departments", methods=["POST"])
+@auth_required('token')
+@roles_required('admin')
+def add_department():
+    data = request.json
+    dept = Department(
+        name=data["name"],
+        description=data["description"]
+    )
+    db.session.add(dept)
+    db.session.commit()
+    return jsonify({"message": "Department added"}), 201
+
+# delete an existing department
+@dep.route("/departments/<int:id>", methods=["DELETE"])
+@auth_required('token')
+@roles_required('admin')
+def delete_department(id):
+    dept = Department.query.get_or_404(id)
+    db.session.delete(dept)
+    db.session.commit()
+    return jsonify({"message": "Department deleted"})
