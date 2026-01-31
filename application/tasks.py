@@ -46,6 +46,8 @@ def monthly_report():
             treat['date'] = appt.appointment_date
             treat['visit'] = appt.visit.value
             treat['name'] = appt.patient_name
+            treat['age']  = appt.patient_age
+            treat['gender'] = appt.patient_gender
             treat['tests'] = appt.tests
             treat['diagnosis'] = appt.diagnosis
             treat['prescription'] = appt.prescription

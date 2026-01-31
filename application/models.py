@@ -111,6 +111,14 @@ class Appointment(db.Model):
         return self.patient.name
 
     @property
+    def patient_age(self):
+        return self.patient.age
+
+    @property
+    def patient_gender(self):
+        return self.patient.gender.value
+
+    @property
     def tests(self):
         return self.treatment.tests if self.treatment else None
 
