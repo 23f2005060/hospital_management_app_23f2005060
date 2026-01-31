@@ -38,6 +38,18 @@ def add_department():
 @roles_required('admin')
 def delete_department(id):
     dept = Department.query.get_or_404(id)
+    # subquery: all user ids whose doctor belongs to this department
+    doctor_user_ids = (
+        db.session.query(User.id)
+        .join(Doctor, Doctor.user_id == User.id)
+        .filter(Doctor.dept_id == id)
+        .subquery()
+    )
+    # delete those users in ONE query
+    db.session.query(User)\
+        .filter(User.id.in_(doctor_user_ids))\
+        .delete(synchronize_session=False)
+    # now delete the department
     db.session.delete(dept)
     db.session.commit()
-    return jsonify({"message": "Department deleted"})
+    return jsonify({"message": "Department and all doctor users deleted"})
