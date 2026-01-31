@@ -4,17 +4,32 @@ from .mail import send_email
 from flask_security import current_user
 from celery import shared_task
 import datetime, csv
+from datetime import date
 
 def get_completed_appointments_for_doctor(doctor):
+    today = date.today()
+
+    # first day of current month
+    start_of_month = today.replace(day=1)
+
+    # first day of next month
+    if today.month == 12:
+        start_of_next_month = date(today.year + 1, 1, 1)
+    else:
+        start_of_next_month = date(today.year, today.month + 1, 1)
+
     return (
         db.session.query(Appointment)
         .join(Dateshift)
         .filter(
             Dateshift.doctor_id == doctor.id,
-            Appointment.status == AppointmentStatus.COMPLETED
+            Appointment.status == AppointmentStatus.COMPLETED,
+            Dateshift.date >= start_of_month,
+            Dateshift.date < start_of_next_month
         )
         .all()
     )
+
 
 @shared_task(ignore_results = False, name = "csv_report")
 def csv_report(user_id):
