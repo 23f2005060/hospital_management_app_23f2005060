@@ -1,6 +1,6 @@
 from flask import Flask
 from application.database import db
-from application.tasks import monthly_report
+from application.tasks import monthly_report, daily_report
 from application.models import User, Role
 from application.config import LocalDevelopmentConfig
 from flask_security import Security, SQLAlchemyUserDatastore, hash_password
@@ -41,6 +41,10 @@ def setup_periodic_tasks(sender, **kwargs):
     sender.add_periodic_task(
         crontab(minute = '*/1'),
         monthly_report.s(),
+    )
+    sender.add_periodic_task(
+        crontab(minute='*/1'),
+        daily_report.s(),
     )
 
 if __name__=="__main__":

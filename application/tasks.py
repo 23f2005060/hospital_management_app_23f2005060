@@ -76,4 +76,36 @@ def monthly_report():
 
 @shared_task(ignore_results = False, name = "daily_report")
 def daily_report():
+    # get all booked appointments
+    appointments = (
+        db.session.query(Appointment)
+        .filter(
+            Appointment.status == AppointmentStatus.BOOKED
+        )
+        .all()
+    )
+
+    for appt in appointments:
+
+        pdata = {}
+        pdata["patient_name"] = appt.patient.name
+        pdata["doctor_name"] = appt.dateshift.doctor.name
+        pdata["date"] = appt.dateshift.date.isoformat()
+        pdata["shift"] = appt.dateshift.shift.value
+
+        # patient email comes from User through Patient.user relationship
+        patient_email = appt.patient.user.email
+
+        message = format_report(
+            "templates/daily_mail.html",
+            pdata
+        )
+
+        send_email(
+            patient_email,
+            subject="Appointment Reminder",
+            message=message
+        )
+
+
     return "daily report sent"
