@@ -4,6 +4,7 @@ from .mail import send_email
 from flask_security import current_user
 from celery import shared_task
 import datetime, csv
+import requests
 from datetime import date
 
 def get_completed_appointments_for_doctor(doctor):
@@ -94,18 +95,20 @@ def daily_report():
         pdata["shift"] = appt.dateshift.shift.value
 
         # patient email comes from User through Patient.user relationship
-        patient_email = appt.patient.user.email
+        # patient_email = appt.patient.user.email
 
-        message = format_report(
-            "templates/daily_mail.html",
-            pdata
-        )
+        # message = format_report(
+        #     "templates/daily_mail.html",
+        #     pdata
+        # )
 
-        send_email(
-            patient_email,
-            subject="Appointment Reminder",
-            message=message
-        )
-
-
+        # send_email(
+        #     patient_email,
+        #     subject="Appointment Reminder",
+        #     message=message
+        # )
+        text = f"""Hello {pdata["patient_name"]}, you have an appointment with Dr.{pdata["doctor_name"]}
+                on {pdata["date"]} at {pdata["shift"]} hours. Please arrive 10 minutes early."""
+        response = requests.post("https://chat.googleapis.com/v1/spaces/AAQATthaC4U/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=6gRIuF2CVO4KP8ApViuduH83dmqHo7zV2zbqfsXQOX0", json = {"text": text})
+        print(response.status_code)
     return "daily report sent"

@@ -6,6 +6,7 @@ export default {
     <h3 class="mb-2 mb-md-0">Welcome Admin</h3>
     <button type="button" @click=Department>Departments</button>
     <button type="button" @click="goSearch">Search</button>
+    <button type="button">Summary</button>
     <logout></logout>
   </header>
 
