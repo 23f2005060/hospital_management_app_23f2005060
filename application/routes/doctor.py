@@ -3,7 +3,7 @@ from ..models import *
 from sqlalchemy.orm import joinedload 
 from flask import current_app as app, jsonify, request, Blueprint
 from flask_security import auth_required, roles_required, current_user, hash_password, roles_accepted
-from datetime import datetime
+from application.extension import cache
 
 doc = Blueprint("doctor", __name__, url_prefix="/d")
 
@@ -182,6 +182,7 @@ def create_doctor():
 @doc.route("/departments/<int:dept_id>/doctors", methods=["GET"])
 @auth_required("token")
 @roles_accepted("patient", "admin")
+@cache.cached(timeout=15)
 def get_department_doctors(dept_id):
     dept = Department.query.options(joinedload(Department.doctors)) \
         .get_or_404(dept_id)
@@ -205,6 +206,7 @@ def get_department_doctors(dept_id):
 @doc.route("/search", methods=["GET"])
 @auth_required("token")
 @roles_accepted("admin")
+@cache.cached(timeout=15)
 def search_doctors():
     name = request.args.get("name", "")
     dept_id = request.args.get("department_id")
@@ -242,6 +244,7 @@ def search_doctors():
 @doc.route("/search/patient", methods=["GET"])
 @auth_required("token")
 @roles_accepted("patient")
+@cache.cached(timeout=15)
 def search_doctors_patient():
     name = request.args.get("name", "")
     dept_id = request.args.get("department_id")

@@ -3,6 +3,7 @@ from ..models import *
 from sqlalchemy.orm import joinedload 
 from flask import jsonify, request, Blueprint
 from flask_security import auth_required, roles_required, roles_accepted, current_user
+from extension import cache
 from datetime import datetime
 
 pat = Blueprint("patient", __name__, url_prefix="/p")
@@ -222,6 +223,7 @@ def get_completed_treatments(patient_id):
 @pat.route("/search", methods=["GET"])
 @auth_required("token")
 @roles_required("admin")
+@cache.cached(timeout=15)
 def search_patients():
     name = request.args.get("name", "")
 
