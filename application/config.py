@@ -15,7 +15,9 @@ class LocalDevelopmentConfig(Config):
     SECURITY_TOKEN_AUTHENTICATION_HEADER = "Authentication-Token"
     SECURITY_ANONYMOUS_USER_DISABLED = True
 
-    # cache specific
-    CACHE_TYPE =  "RedisCache"
-    CACHE_DEFAULT_TIMEOUT = 30
+    # Flask-Caching configuration with Redis
+    CACHE_TYPE = 'RedisCache' 
+    CACHE_REDIS_HOST = 'localhost'  # Change if Redis is running elsewhere
     CACHE_REDIS_PORT = 6379
+    CACHE_REDIS_DB = 3
+    CACHE_DEFAULT_TIMEOUT = 30  # Cache timeout in seconds <-- this

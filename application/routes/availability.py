@@ -2,6 +2,7 @@ from flask import jsonify, request, Blueprint
 from flask_security import current_user, auth_required, roles_required, roles_accepted
 from datetime import datetime, date
 from ..models import db, Doctor, Dateshift, Shift
+from application.extension import cache
 
 ava = Blueprint("availability", __name__, url_prefix="/ava")
 
@@ -47,6 +48,7 @@ def set_doctor_availability():
 @ava.route("/doctor/availability", methods=["GET"])
 @auth_required("token")
 @roles_required("doctor")
+@cache.cached(timeout=15)
 def get_doctor_availability():
     doctor = Doctor.query.filter_by(user_id=current_user.id).first()
 
