@@ -5,6 +5,7 @@ from application.models import User, Role
 from application.config import LocalDevelopmentConfig
 from flask_security import Security, SQLAlchemyUserDatastore, hash_password
 from application.routes import register_blueprints
+from application.extension import cache
 from application.celery_init import celery_init_app
 from celery.schedules import crontab
 
@@ -13,6 +14,7 @@ def create_app():
     app = Flask(__name__)
     app.config.from_object(LocalDevelopmentConfig)
     db.init_app(app)
+    cache.init_app(app)   # instead of Cache(app)
     datastore = SQLAlchemyUserDatastore(db, User, Role)
     app.security = Security(app, datastore)
     register_blueprints(app)

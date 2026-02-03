@@ -14,3 +14,8 @@ class LocalDevelopmentConfig(Config):
     WTF_CSRF_ENABLED = False
     SECURITY_TOKEN_AUTHENTICATION_HEADER = "Authentication-Token"
     SECURITY_ANONYMOUS_USER_DISABLED = True
+
+    # cache specific
+    CACHE_TYPE =  "RedisCache"
+    CACHE_DEFAULT_TIMEOUT = 30
+    CACHE_REDIS_PORT = 6379
