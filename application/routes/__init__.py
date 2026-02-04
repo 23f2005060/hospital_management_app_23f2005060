@@ -6,6 +6,7 @@ from .department import dep
 from .appointment import apt
 from .availability import ava
 from .background import bt
+from .summary import summ
 
 def register_blueprints(app):
     app.register_blueprint(ava)
@@ -16,3 +17,4 @@ def register_blueprints(app):
     app.register_blueprint(apt)
     app.register_blueprint(dep)
     app.register_blueprint(entry)
+    app.register_blueprint(summ)

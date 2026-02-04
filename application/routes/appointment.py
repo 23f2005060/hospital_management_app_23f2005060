@@ -3,7 +3,7 @@ from ..models import *
 from sqlalchemy.orm import joinedload 
 from flask import jsonify, request, Blueprint
 from flask_security import auth_required, roles_required, current_user, roles_accepted
-from datetime import datetime
+
 
 apt = Blueprint("appointment", __name__, url_prefix="/a")
 

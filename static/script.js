@@ -17,6 +17,7 @@ import updatehistory from './components/updatehistory.js'
 import patienthistory from './components/patienthistory.js'
 import search from './components/search.js'
 import searchdoctor from './components/searchdoctor.js'
+import Summary from './components/summary.js'
 
 
 Vue.component("logout", Logout)
@@ -39,7 +40,8 @@ const route = [
     {path: "/updatehistory/:appointmentId", component: updatehistory},
     {path: "/patienthistory/:patientId", component: patienthistory},
     {path: "/search", component: search},
-    {path: "/patient/searchdoctor", component: searchdoctor}
+    {path: "/patient/searchdoctor", component: searchdoctor},
+    {path: "/summary", component: Summary}
 ]
 
 const router = new VueRouter({
