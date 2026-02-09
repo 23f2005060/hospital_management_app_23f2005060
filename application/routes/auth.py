@@ -18,6 +18,11 @@ def user_login():
     
     user = app.security.datastore.find_user(username=username)
 
+    if not user.active:
+        return jsonify({
+            "message" : "Access denied, contact admin"
+        })
+
     if user:
         if verify_password(password, user.password):
             if current_user:
