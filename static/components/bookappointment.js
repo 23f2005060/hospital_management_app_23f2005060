@@ -27,7 +27,6 @@ export default {
     </button>
     <button
       class="btn btn-outline-secondary mt-3"
-      v-else
       @click="goBack"
     >
       ← Back
