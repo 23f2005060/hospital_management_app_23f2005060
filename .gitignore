@@ -2,7 +2,7 @@
 .env/
 
 # database instance
-# instance/
+instance/
 
 # Python cache
 __pycache__/
