@@ -1,0 +1,63 @@
+MAD II Project Report
+
+
+1. Student Details
+
+Name: VISHNUSRINIVAS G S
+Roll Number: 23f2005060
+Email: 23f2005060@ds.study.iitm.ac.in
+About Me: I am a Student at IIT Madras BS Degree program with a deep interest in web application development. I enjoy building meaningful applications that combine learning and user experience.
+
+2. Project Details
+
+Project Title: Hospital Management System
+
+Problem Statement: Hospitals need efficient systems to manage patients, doctors, appointments, and treatments. Currently, many hospitals use manual registers or disconnected software, which makes it difficult to manage records, avoid scheduling conflicts, and track patient history.
+
+Approach: The app was built using Flask as the backend framework with a modular structure, and Vue as the frontend framework. It allows users to register as patients and book appointments with any of the available doctors in different departments and then they can track the status and check their medical history, the doctors can check the booked appointments and address them and update the medical history. And the admin can manage everything in the application.
+3. AI/LLM Declaration
+I used ChatGPT (GPT-5.2) to assist in writing SQLAlchemy model definitions, creating API endpoints, and Vue Templates.
+ The extent of AI/LLM usage is around 25%, limited to code suggestions.
+ All final implementation logic, debugging, and integration were done manually.
+
+4. Technologies and Frameworks Used
+
+Technology/Library	Purpose
+Flask	Core backend web framework
+Flask-security	a Flask extension that is used for implementing 	authentication and role based authorization
+SQLAlchemy	Object Relational Mapper for SQLite database
+SQLite	Lightweight local database for storing user data
+VueJS	a JavaScript framework used to build the user	interface of a web application.
+VueRouter 	Official client-side routing solution for Vue
+Jinja2	Used for rendering entry-point HTML template of 	the application only
+Bootstrap 5 	Frontend styling and responsive design
+ChartJS	Used to visualize data in the form of pie-charts and 	bar-charts etc
+Redis	Used for caching and batch jobs
+Celery	Used for batch jobs and scheduled jobs.
+
+5. Database Schema / ER diagram
+
+Tables:
+1.	User – This is the core authentication table (used by Flask-Security). It stores the identity information for every account in the system (admin, doctor, patient)
+2.	Role – stores the information of roles used for authorization
+3.	UsersRoles – this is a junction table which maps users and roles
+4.	Department – stores hospital departments to which doctors belong
+5.	Doctor – stores professional information of user who has the ‘doctor’ role
+6.	Patient – stores personal information of user who has the ‘patient’ role
+7.	Dateshift – stores the dates and time shifts of a doctor when he is available
+8.	Appointment – stores the scheduled meeting with a doctor booked by a patient
+9.	Treatment – stores diagnostic and treatment data connected to completed appointments.
+
+Relationships:
+•	Many-to-many  User  Role
+•	One-to-one  User  Doctor
+•	One-to-one  User  Patient
+•	Many-to-many  Role  User
+•	One-to-many  Department  Doctor
+•	One-to-many  Doctor  Dateshift
+•	One-to-many  Patient  Appointment
+•	One-to-one  Dateshift  Appointment
+•	One-to-one  Appointment  Treatment
+
+
+ 
