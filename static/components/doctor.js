@@ -51,6 +51,15 @@ export default {
         <button class="btn btn-primary btn-sm" @click="viewHistory(p.id)">view</button>
       </li>
     </ul>
+    <!-- consulted Patients -->
+    <h4 class="mt-4">Consulted Patients</h4>
+    <ul class="list-group">
+      <li class="list-group-item d-flex justify-content-between"
+          v-for="p in completed" :key="p.id">
+        {{ p.name }} {{p.age}}/{{p.gender}}
+        <button class="btn btn-primary btn-sm" @click="viewHistory(p.id)">view</button>
+      </li>
+    </ul>
 
     <router-link to="/setavailabilty" class="btn btn-success mt-4">
       Provide Availability
@@ -63,7 +72,8 @@ export default {
     return {
       doctor: {},
       appointments: [],
-      patients: []
+      patients: [],
+      completed: []
     }
   },
 
@@ -71,6 +81,7 @@ export default {
     this.loadDoctor()
     this.loadAppointments()
     this.loadPatients()
+    this.consultedPatients()
   },
 
   methods: {
@@ -108,7 +119,15 @@ export default {
       .then(r => r.json())
       .then(data => this.patients = data)
     },
-
+    consultedPatients() {
+      fetch("/p/doctor/patients/completed", {
+        headers: {
+          "Authentication-Token": localStorage.getItem("token")
+        }
+      })
+      .then(r => r.json())
+      .then(data => this.completed = data)
+    },  
     cancelAppointment(id) {
       fetch(`/a/appointments/${id}/cancel`, {
         method: "PUT",

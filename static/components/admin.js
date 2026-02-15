@@ -108,7 +108,38 @@ export default {
       </table>
     </div>
   </section>
+  <!-- Appointments -->
+  <section>
+    <h4 class="mb-3">completed Appointments</h4>
 
+    <div class="table-responsive bg-white shadow-sm rounded">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>Patient</th>
+            <th>Doctor</th>
+            <th>Department</th>
+            <th>History</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr v-for="(a, i) in completed" :key="a.id">
+            <td>{{ i + 1 }}</td>
+            <td>{{ a.patient }}</td>
+            <td>{{ a.doctor }}</td>
+            <td>{{ a.department }}</td>
+            <td>
+              <button class="btn btn-sm btn-outline-info" @click="viewHistory(a.patient_id)">
+                View
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 </div>
 `,
 data() {
@@ -116,6 +147,7 @@ data() {
       doctors: [],
       patients: [],
       appointments: [],
+      completed: [],
       showAddDept: false,
       newDepartment: ""
     };
@@ -152,6 +184,14 @@ data() {
             .then(res => res.json())
             .then(data => {
             this.appointments = data;
+            });
+        fetch("/a/appointments/completed", {
+          method: "GET",
+          headers: { "Content-Type": "application/json", "Authentication-Token" : localStorage.getItem('token')},
+        })
+            .then(res => res.json())
+            .then(data => {
+            this.completed = data;
             });
     },
     viewHistory(patientId) {

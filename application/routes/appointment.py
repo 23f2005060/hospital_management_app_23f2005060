@@ -7,7 +7,7 @@ from flask_security import auth_required, roles_required, current_user, roles_ac
 
 apt = Blueprint("appointment", __name__, url_prefix="/a")
 
-# get all appointment records from the database
+# get all booked appointment records from the database
 @apt.route("/appointments", methods=["GET"])
 @auth_required('token')
 @roles_required('admin')
@@ -15,6 +15,35 @@ def upcoming_appointments():
     appointments = (
         Appointment.query
         .filter(Appointment.status == AppointmentStatus.BOOKED)
+        .options(
+            joinedload(Appointment.patient),
+            joinedload(Appointment.dateshift)
+                .joinedload(Dateshift.doctor)
+                .joinedload(Doctor.department)
+        )
+        .all()
+    )
+
+    return jsonify([
+        {
+            "id": a.id,
+            "patient": a.patient.name,
+            "patient_id": a.patient.id,
+            "doctor": a.dateshift.doctor.name,
+            "department": a.dateshift.doctor.department.name,
+            "status": a.status.value
+        }
+        for a in appointments
+    ])
+
+# get all completed appointment records from the database
+@apt.route("/appointments/completed", methods=["GET"])
+@auth_required('token')
+@roles_required('admin')
+def completed_appointments():
+    appointments = (
+        Appointment.query
+        .filter(Appointment.status == AppointmentStatus.COMPLETED)
         .options(
             joinedload(Appointment.patient),
             joinedload(Appointment.dateshift)

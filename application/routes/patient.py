@@ -119,11 +119,11 @@ def patient_me():
         db.session.commit()
         return jsonify({"message": "Profile updated"})
 
-# get list of patients who made BOOKED appointments with this doctor
-@pat.route("/doctor/patients", methods=["GET"])
+# get list of patients who made COMPLETED appointments with this doctor
+@pat.route("/doctor/patients/completed", methods=["GET"])
 @auth_required("token")
 @roles_required("doctor")
-def doctor_patients():
+def consulted_patients():
 
     doctor = Doctor.query.filter_by(user_id=current_user.id).first()
 
@@ -133,7 +133,7 @@ def doctor_patients():
         .join(Dateshift)
         .filter(
             Dateshift.doctor_id == doctor.id,
-            Appointment.status == AppointmentStatus.BOOKED
+            Appointment.status == AppointmentStatus.COMPLETED
         )
         .distinct()
         .all()
