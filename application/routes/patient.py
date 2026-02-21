@@ -26,6 +26,7 @@ def get_patient(id):
 @pat.route("/patients", methods=["GET"])
 @auth_required('token')
 @roles_required('admin')
+@cache.cached(timeout=10)
 def get_patients():
     patients = Patient.query.all()
 
@@ -123,6 +124,7 @@ def patient_me():
 @pat.route("/doctor/patients/completed", methods=["GET"])
 @auth_required("token")
 @roles_required("doctor")
+@cache.cached(timeout=10)
 def consulted_patients():
 
     doctor = Doctor.query.filter_by(user_id=current_user.id).first()
@@ -153,6 +155,7 @@ def consulted_patients():
 
 @pat.route("/patients/<int:patient_id>/treatments", methods=["GET"])
 @auth_required("token")
+@cache.memoize(timeout=10)
 def get_completed_treatments(patient_id):
 
     # 1️⃣ Fetch patient
@@ -223,7 +226,6 @@ def get_completed_treatments(patient_id):
 @pat.route("/search", methods=["GET"])
 @auth_required("token")
 @roles_required("admin")
-@cache.cached(timeout=15)
 def search_patients():
     name = request.args.get("name", "")
 
