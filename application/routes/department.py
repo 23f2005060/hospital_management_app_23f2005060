@@ -3,7 +3,7 @@ from ..models import *
 from sqlalchemy.orm import joinedload 
 from flask import current_app as app, jsonify, request, render_template, Blueprint
 from flask_security import auth_required, roles_required, roles_accepted
-from datetime import datetime
+from application.extension import cache
 
 dep = Blueprint("department", __name__, url_prefix="/dp")
 
@@ -11,6 +11,7 @@ dep = Blueprint("department", __name__, url_prefix="/dp")
 @dep.route("/departments", methods=["GET"])
 @auth_required('token')
 @roles_accepted('admin', 'patient')
+@cache.cached(timeout=10)
 def get_departments():
     depts = Department.query.all()
     return jsonify([

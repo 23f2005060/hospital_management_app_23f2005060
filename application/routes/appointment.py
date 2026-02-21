@@ -3,6 +3,7 @@ from ..models import *
 from sqlalchemy.orm import joinedload 
 from flask import jsonify, request, Blueprint
 from flask_security import auth_required, roles_required, current_user, roles_accepted
+from application.extension import cache
 
 
 apt = Blueprint("appointment", __name__, url_prefix="/a")
@@ -11,6 +12,7 @@ apt = Blueprint("appointment", __name__, url_prefix="/a")
 @apt.route("/appointments", methods=["GET"])
 @auth_required('token')
 @roles_required('admin')
+@cache.cached(timeout = 10)
 def upcoming_appointments():
     appointments = (
         Appointment.query
@@ -40,6 +42,7 @@ def upcoming_appointments():
 @apt.route("/appointments/completed", methods=["GET"])
 @auth_required('token')
 @roles_required('admin')
+@cache.cached(timeout= 10)
 def completed_appointments():
     appointments = (
         Appointment.query
@@ -69,6 +72,7 @@ def completed_appointments():
 @apt.route("/patient/appointments", methods=["GET"])
 @auth_required("token")
 @roles_required("patient")
+@cache.cached(timeout=10)
 def patient_upcoming_appointments():
     patient = Patient.query.filter_by(user_id=current_user.id).first()
 
@@ -171,6 +175,7 @@ def cancel_appointment(appointment_id):
 @apt.route("/doctor/appointments", methods=["GET"])
 @auth_required("token")
 @roles_required("doctor")
+@cache.cached(timeout=10)
 def doctor_appointments():
 
     doctor = Doctor.query.filter_by(user_id=current_user.id).first()

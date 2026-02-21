@@ -48,7 +48,7 @@ def set_doctor_availability():
 @ava.route("/doctor/availability", methods=["GET"])
 @auth_required("token")
 @roles_required("doctor")
-@cache.cached(timeout=15)
+@cache.cached(timeout=10)
 def get_doctor_availability():
     doctor = Doctor.query.filter_by(user_id=current_user.id).first()
 
@@ -73,6 +73,7 @@ def get_doctor_availability():
 @ava.route("/doctor/<int:doctor_id>/availability", methods=["GET"])
 @auth_required("token")
 @roles_accepted("patient", "admin")
+@cache.memoize(timeout = 10)
 def get_doctor_availability_for_patient(doctor_id):
 
     shifts = (
