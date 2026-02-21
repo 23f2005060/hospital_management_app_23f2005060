@@ -2,12 +2,14 @@ from ..database import db
 from ..models import *
 from flask import jsonify, Blueprint
 from flask_security import auth_required, roles_required
+from application.extension import cache
 
 summ = Blueprint("summary", __name__, url_prefix="/s")
 
 @summ.route("/summary", methods=["GET"])
 @auth_required("token")
 @roles_required("admin")
+@cache.cached(timeout=10)
 def get_summary():
 
     total_departments = Department.query.count()
