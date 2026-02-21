@@ -120,6 +120,37 @@ def patient_me():
         db.session.commit()
         return jsonify({"message": "Profile updated"})
 
+# get list of patients who made BOOKED appointments with this doctor
+@pat.route("/doctor/patients", methods=["GET"])
+@auth_required("token")
+@roles_required("doctor")
+@cache.cached(timeout=10)
+def assigned_patients():
+
+    doctor = Doctor.query.filter_by(user_id=current_user.id).first()
+
+    patients = (
+        Patient.query
+        .join(Appointment)
+        .join(Dateshift)
+        .filter(
+            Dateshift.doctor_id == doctor.id,
+            Appointment.status == AppointmentStatus.BOOKED
+        )
+        .distinct()
+        .all()
+    )
+
+    return jsonify([
+        {
+            "id": p.id,
+            "name": p.name,
+            "age" : p.age,
+            "gender" :p.gender.value
+        }
+        for p in patients
+    ])
+
 # get list of patients who made COMPLETED appointments with this doctor
 @pat.route("/doctor/patients/completed", methods=["GET"])
 @auth_required("token")
