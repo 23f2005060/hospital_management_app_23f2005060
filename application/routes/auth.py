@@ -50,17 +50,18 @@ def user_login():
 def create_user():
     credentials = request.get_json()
     if not app.security.datastore.find_user(email = credentials["email"]):
-        user = app.security.datastore.create_user(email = credentials["email"],
-                                           username = credentials["username"],
-                                           password = hash_password(credentials["password"]),
-                                           roles = ['patient'])
-        dob = datetime.strptime(credentials["dob"], "%Y-%m-%d").date()
-        patient = Patient(name= credentials['name'], dob=dob, gender = Gender(credentials['gender']))
-        user.patient = patient
-        db.session.commit()
-        return jsonify({
-            "message" : "user created successfully"
-        }), 201
+        if not app.security.datastore.find_user(username = credentials["username"]):
+            user = app.security.datastore.create_user(email = credentials["email"],
+                                            username = credentials["username"],
+                                            password = hash_password(credentials["password"]),
+                                            roles = ['patient'])
+            dob = datetime.strptime(credentials["dob"], "%Y-%m-%d").date()
+            patient = Patient(name= credentials['name'], dob=dob, gender = Gender(credentials['gender']))
+            user.patient = patient
+            db.session.commit()
+            return jsonify({
+                "message" : "user created successfully"
+            }), 201
     
     return jsonify({
         "message" : "user already exists !"
