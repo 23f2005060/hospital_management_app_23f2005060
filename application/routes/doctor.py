@@ -133,19 +133,19 @@ def create_doctor():
     ]
 
     if not all(field in data for field in required_fields):
-        return jsonify({"error": "Missing required fields"}), 400
+        return jsonify({"message": "Missing required fields"}), 400
 
     # Validate department
     department = Department.query.get(data["department_id"])
     if not department:
-        return jsonify({"error": "Department not found"}), 404
+        return jsonify({"message": "Department not found"}), 404
 
     # Prevent duplicates
     if app.security.datastore.find_user(email=data["email"]):
-        return jsonify({"error": "Email already exists"}), 409
+        return jsonify({"message": "Email already exists"}), 409
 
     if app.security.datastore.find_user(username=data["username"]):
-        return jsonify({"error": "Username already exists"}), 409
+        return jsonify({"message": "Username already exists"}), 409
 
     try:
         # Create user via Flask-Security

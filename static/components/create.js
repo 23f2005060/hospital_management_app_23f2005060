@@ -110,8 +110,8 @@ export default {
         body: JSON.stringify(this.form)
       })
         .then(res => res.json())
-        .then(() => {
-          alert("Doctor created successfully");
+        .then(data => {
+          alert(data["message"]);
           this.$router.push("/admin");
         });
     },
