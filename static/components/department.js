@@ -131,7 +131,9 @@ export default {
         },
         body: JSON.stringify(this.newDept)
       })
-        .then(() => {
+        .then(res => res.json())
+        .then(data => {
+          alert(data["message"]);
           this.fetchDepartments();
           this.resetForm();
         });

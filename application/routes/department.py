@@ -25,6 +25,12 @@ def get_departments():
 @roles_required('admin')
 def add_department():
     data = request.json
+    name = data.get("name").strip()
+
+    # Check if department already exists
+    existing = Department.query.filter_by(name=name).first()
+    if existing:
+        return jsonify({"message": "Department already exists"}), 400
     dept = Department(
         name=data["name"],
         description=data["description"]
