@@ -57,7 +57,7 @@ class Department(db.Model):
 class Doctor(db.Model):
     id = db.Column(db.Integer, primary_key = True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE'), unique=True)
-    name = db.Column(db.String, unique = True, nullable = False)
+    name = db.Column(db.String, nullable = False)
     qualification = db.Column(db.String, unique = True, nullable = False)
     experience = db.Column(db.String, unique = True, nullable = False)
     dept_id = db.Column(db.Integer, db.ForeignKey('department.id', ondelete='CASCADE'), nullable=False)
@@ -69,7 +69,7 @@ class Doctor(db.Model):
 class Patient(db.Model):
     id = db.Column(db.Integer, primary_key = True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE'), unique=True)
-    name = db.Column(db.String, unique = True, nullable = False)
+    name = db.Column(db.String, nullable = False)
     dob = db.Column(db.Date, nullable=False)
     gender = db.Column(db.Enum(Gender), nullable=False)
 
