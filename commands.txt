@@ -4,7 +4,7 @@ sudo service redis-server start
 # run application 
 python app.py
 
-# mailhog
+mailhog
 
 # celery worker
 celery -A app.celery worker --loglevel INFO
